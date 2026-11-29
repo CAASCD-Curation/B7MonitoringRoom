@@ -12,12 +12,13 @@
 
 | 分支 | 内容 |
 | --- | --- |
-| `main` | 第十版 Pages 部署目录与 README |
+| `main` | 第十版 Pages 部署目录、自定义域名与 README |
 | `第十版` | 第十版版本分支 |
 
 ## 目录结构（main 分支）
 
 ```
+CNAME          # Pages 自定义域名：thepeepholewatchwho.com
 README.md      # 项目说明与第十版在线入口
 第十版/        # 第十版网页（Pages 部署目录）
 ```
