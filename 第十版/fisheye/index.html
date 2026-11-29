@@ -579,6 +579,22 @@ body.locked .menu-btn, body.view-quad .menu-btn{display:none;}
 /* 象限图顶栏为 OSD 时钟让位 */
 body.view-quad .quad-head{padding-left:clamp(220px, 25vw, 330px)}
 #fisheyeCanvas{position:absolute; inset:0; width:100%; height:100%; z-index:0}
+/* 猫眼滚轮换图：悬停提示 + 切换瞬间的监控信号闪烁 */
+.lens{cursor:crosshair}
+.fe-hint{
+  position:absolute; left:50%; bottom:6.5%; transform:translateX(-50%); z-index:2;
+  font-size:clamp(11px,1.5vmin,14px); letter-spacing:.32em; white-space:nowrap;
+  color:rgba(244,244,238,.6); text-shadow:0 0 6px rgba(0,0,0,.9), 0 1px 2px #000;
+  opacity:0; transition:opacity .35s ease; pointer-events:none;
+}
+.lens:hover .fe-hint{opacity:.9}
+.lens.switching #fisheyeCanvas{animation:feFlick .24s steps(3)}
+@keyframes feFlick{
+  0%{opacity:1; filter:none}
+  35%{opacity:.2; filter:contrast(1.7) brightness(1.5) saturate(.4)}
+  70%{opacity:.85; filter:contrast(1.15)}
+  100%{opacity:1; filter:none}
+}
 .lens-menu{
   position:absolute; right:max(3.2vw,26px); top:50%; z-index:6;
   display:flex; flex-direction:column; gap:26px; align-items:flex-end;
@@ -780,6 +796,7 @@ body.snapping .snap, body.snapping .snap-flash{display:none !important;}
 <div class="entry" id="entry" role="button" aria-label="进入监控室档案">
   <div class="lens" id="lens">
     <canvas id="fisheyeCanvas" aria-hidden></canvas>
+    <div class="fe-hint" aria-hidden>SCROLL &#183; 滚动切换画面</div>
   </div>
   <nav class="lens-menu" id="lensMenu" aria-label="入场菜单">
     <div class="lmi hot" data-mode="cruise">&gt;&gt;&nbsp; ENTER进入</div>
@@ -1040,6 +1057,40 @@ body.snapping .snap, body.snapping .snap-flash{display:none !important;}
   else setTimeout(preloadRest, 1500);
   let feTimer = 0;
   addEventListener('resize', () => { clearTimeout(feTimer); feTimer = setTimeout(renderFisheye, 200); });
+
+  /* ── 猫眼悬停滚轮：随机切换数据库图片（节流 280ms，切换时监控信号闪烁） ── */
+  const fePickOther = () => {
+    if(FE_POOL.length < 2) return feNo;
+    let n = feNo, guard = 0;
+    while(n === feNo && guard++ < 24) n = pickNo();
+    return n;
+  };
+  let feBusy = false, feLastWheel = 0;
+  const switchFe = () => {
+    if(feBusy) return;
+    feBusy = true;
+    feTries = 0;
+    feNo = fePickOther();
+    lens.classList.add('switching');
+    const im = new Image();
+    im.onload = () => {
+      feImg = im;
+      renderFisheye();
+      setTimeout(() => { lens.classList.remove('switching'); feBusy = false; }, 240);
+    };
+    im.onerror = () => {
+      if(++feTries < 10){ feNo = fePickOther(); im.src = imgPath(feNo); }
+      else { lens.classList.remove('switching'); feBusy = false; }
+    };
+    im.src = imgPath(feNo);
+  };
+  lens.addEventListener('wheel', e => {
+    e.preventDefault();
+    const now = Date.now();
+    if(now - feLastWheel < 280) return;
+    feLastWheel = now;
+    switchFe();
+  }, { passive:false });
 
   /* ── 全屏雪花故障闪动转场（同第八版）：噪点抖动 + 扫描亮带 + SIGNAL INTERRUPTED ── */
   const burstEl = document.getElementById('burst');
