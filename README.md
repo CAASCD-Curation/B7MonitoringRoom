@@ -1,32 +1,81 @@
-# B7MonitoringRoom · 监控室
+# 视孔 The Peephole · CAA B7 监控室 Monitoring Room
 
-围绕「监控 / 凝视 / 全景敞视」主题的策展展示网页。第十版内容已直接部署于 `main` 分支根目录，根地址直达监控室。
+## 项目简介
 
-## 🌐 在线访问（GitHub Pages）
+本项目是以监控室为主题、视孔为核心概念的资料整理网站。网站以监控室为核心概念，整理了同一案例监控者和被监控者的不同视角，体验不同视角的切换，理解“监控室”本身是一个中性概念。
 
-| 入口 | 链接 | 说明 |
-| --- | --- | --- |
-| 监控室 · 鱼眼镜头入场 | [https://caascd-curation.github.io/B7MonitoringRoom/](https://caascd-curation.github.io/B7MonitoringRoom/) | **鱼眼监控镜头入场**——随机档案图遮罩、CRT 雪花故障屏过渡，按 ENTER 或点击 CRUISE / PANOPTIC 进入卡片墙。 |
-| 监控室 · 档案卡片墙 | [https://caascd-curation.github.io/B7MonitoringRoom/cards/](https://caascd-curation.github.io/B7MonitoringRoom/cards/) | **监控室档案卡片墙**——《监控室档案》PDF 表格 **97 条档案**（案例 / 年代 / 作者 / 监控媒介介绍 / 监控者介绍 / 被监控者介绍，四分类频道：经典艺术档案·文学意象·社会素材·形式灵感）；CRT 监控屏幕墙无限循环滚动，点击屏幕开详情弹窗；档案图为可翻转双面卡片：正面为监控者，背面为被监控者；含 TOPO 拓扑与 TIMELINE 时间线浮窗。 |
+- 🌐 在线演示（入场页）：https://caascd-curation.github.io/B7MonitoringRoom/
+- 🃏 档案卡片墙：https://caascd-curation.github.io/B7MonitoringRoom/cards/
 
-## 🌿 分支结构
+## 功能
 
-| 分支 | 内容 |
+- **功能一 · 鱼眼镜头入场**：以监控摄像头视角进入网站——随机档案图遮罩、双缓冲径向模糊（画面越靠边缘越模糊）、Canvas 实时球面畸变（默认 0.35，可用 `?fisheye=` 调节）、CRT 雪花故障屏过渡、左上角 OSD 衬线白字实时监控时钟。
+- **功能二 · 监控室档案卡片墙**：数据整体来自《监控室档案》PDF 表格的 **97 条档案**（案例 / 年代 / 作者 / 监控媒介介绍 / 监控者介绍 / 被监控者介绍），四个分类频道：经典艺术档案 · 文学意象 · 社会素材 · 形式灵感；CRT 监控屏幕墙无限循环滚动，点击屏幕打开详情弹窗。
+- **功能三 · 监控者 / 被监控者视角切换**：档案图为可翻转双面卡片——正面是监控者视角，背面是被监控者视角，点击翻转体验同一案例的两种凝视；另含 TOPO 拓扑与 TIMELINE 时间线浮窗，可按关系与年代浏览档案。
+
+## 项目结构
+
+```text
+B7MonitoringRoom/
+├── index.html     # 根地址：鱼眼镜头入场页
+├── cards/         # 档案卡片墙（/cards/）
+│   ├── index.html # 卡片墙页面（CRT 屏幕墙 + 弹窗 + 浮窗）
+│   ├── data.js    # 97 条档案数据
+│   ├── topology.js# TOPO 拓扑数据
+│   ├── img/       # 档案图片
+│   └── fonts/     # 卡片墙字体
+├── fisheye/       # 鱼眼镜头入场独立目录（与根入场页同源）
+├── img/           # 入场页与公共图片
+├── fonts/         # 字体
+├── fonts.css      # 字体样式
+├── data.js        # 档案数据
+└── README.md      # 项目说明
+```
+
+## 环境要求
+
+纯静态网站，无构建依赖。本地查看只需现代浏览器（Chrome / Edge / Firefox 均可）；部署依赖 GitHub Pages，无需服务器环境。
+
+## 安装与运行
+
+无需安装，直接用浏览器打开 `index.html` 即可本地预览；或克隆后任意静态服务器托管：
+
+```bash
+git clone https://github.com/CAASCD-Curation/B7MonitoringRoom.git
+cd B7MonitoringRoom
+# 任选其一：
+python -m http.server 8000        # 然后访问 http://localhost:8000/
+npx serve .
+```
+
+## 使用说明
+
+1. 打开根地址进入鱼眼镜头入场页，按 ENTER 或点击 CRUISE / PANOPTIC 进入卡片墙（`?view=cards` 可跳过入场）。
+2. 卡片墙中点击 CRT 屏幕打开档案详情，点击卡片翻转切换监控者 / 被监控者视角。
+3. 顶部导航切换四分类频道，TOPO / TIMELINE 浮窗切换浏览维度。
+4. 入场页右上角可用滚轮随机切换数据库图片，URL 加 `?fisheye=0~1` 调节镜头畸变强度。
+
+## 配置说明
+
+无环境变量与密钥配置。档案数据位于 `data.js`（根目录与 `cards/` 各一份），替换数据文件即可更新档案；图片放入 `img/` 目录并按命名引用。
+
+## 测试
+
+无自动化测试套件。验证方式：本地静态服务器打开各页面人工走查（入场 → 卡片墙 → 弹窗 → 翻转 → TOPO / TIMELINE），并对线上 Pages 地址做访问验证（HTTP 200 且页面标题正确）。
+
+## 贡献成员
+
+| 成员 | 主要贡献 |
 | --- | --- |
-| `main` | Pages 部署分支（第十版内容上移至根目录），根地址直达 |
-| `第十版` | 历史版本分支 |
+| 叶柠溯 | 网站构建、资料整理 |
+| 王菲寒 | 网站构建、资料整理 |
+| 王烁熳 | 网站构建、资料整理 |
 
-## 目录结构（main 分支）
+## 已知问题与后续计划
 
-```
-index.html     # 根地址：鱼眼镜头入场页
-cards/         # 档案卡片墙（/cards/）
-fisheye/       # 鱼眼入场独立目录（与根入场页同源）
-img/ fonts/ fonts.css data.js
-README.md      # 项目说明与在线入口
-```
+- 站点部署于 GitHub Pages，推送后若短暂 404 属重新部署中，稍候 1–2 分钟刷新即可；看到旧页面请强制刷新（`Ctrl + Shift + R`）。
+- 后续计划：继续扩充档案数据、优化移动端触控体验。
 
-## 备注
+## 许可证
 
-- 若链接短暂 404，多为 Pages 正在重新部署，稍等 1–2 分钟再刷新。
-- 若看到旧页面，请强制刷新（`Ctrl + Shift + R`）清除浏览器缓存。
+本项目为课程展示项目，仅用于课程作业与公开展示，尚未选择开源许可证。
